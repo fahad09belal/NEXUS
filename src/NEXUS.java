@@ -184,10 +184,10 @@ public final class NEXUS extends MIDlet {
             g.setFont(Font.getFont(Font.FACE_SYSTEM, Font.STYLE_PLAIN, Font.SIZE_SMALL));
             g.drawString(date, 7, 32, Graphics.TOP | Graphics.LEFT);
 
-            int cols = 4, gap = 3, left = 5, top = 48;
+            int cols = 3, gap = 3, left = 5, top = 45;
             int cw = (w - left * 2 - gap * (cols - 1)) / cols;
-            int ch = (h - top - 23 - gap) / 2;
-            if (ch > 38) ch = 38;
+            int ch = (h - top - 23 - gap * 2) / 3;
+            if (ch > 30) ch = 30;
             for (int i = 0; i < labels.length; i++) {
                 int x = left + (i % cols) * (cw + gap);
                 int y = top + (i / cols) * (ch + gap);
@@ -318,7 +318,7 @@ public final class NEXUS extends MIDlet {
                 return;
             }
             if (page == 1) return;
-            int cols = 4;
+            int cols = 3;
             if (action == LEFT && selected % cols > 0) selected--;
             else if (action == RIGHT && selected % cols < cols - 1
                     && selected + 1 < labels.length) selected++;
