@@ -23,6 +23,28 @@ jobs:
       - name: Compile and package MIDlet
         run: mvn --batch-mode --no-transfer-progress clean package
 
+      - name: Prepare CLDC preverification libraries
+        run: >
+          mvn --batch-mode --no-transfer-progress
+          dependency:copy-dependencies
+          -DincludeScope=provided
+          -DoutputDirectory=target/preverify-libs
+
+      - name: Preverify MIDlet for CLDC 1.1
+        shell: bash
+        run: |
+          java -cp "target/preverify-libs/*" proguard.ProGuard \
+            -injars target/nexus-1.0.0.jar \
+            -outjars target/nexus-preverified.jar \
+            -libraryjars target/preverify-libs/cldcapi11-2.0.4.jar \
+            -libraryjars target/preverify-libs/midpapi20-2.0.4.jar \
+            -dontshrink \
+            -dontoptimize \
+            -dontobfuscate \
+            -microedition
+          test -s target/nexus-preverified.jar
+          mv target/nexus-preverified.jar target/nexus-1.0.0.jar
+
       - name: Generate JAD descriptor
         shell: bash
         run: |
