@@ -30,3 +30,10 @@ Requires JDK 8 and Maven 3. Run `mvn clean package` to compile and package. The 
 
 ## License
 TBD.
+
+
+## Linux emulation direction
+
+NEXUS is being developed toward **local Linux user-space emulation** on the Nokia 2690. This is a separate engineering goal from the current launcher UI. A Linux root filesystem alone is not enough: local execution also requires a compatible CPU emulator and Linux system-call/ABI layer.
+
+The implementation is being gated on verified RM-635 CPU, Java ME, memory, and storage capabilities. Alpine Linux is a candidate root filesystem, not yet a confirmed compatible guest. See [the Linux emulator engineering roadmap](docs/linux-emulator-roadmap.md). No Linux execution is claimed until a real guest ELF program runs locally on the handset.
