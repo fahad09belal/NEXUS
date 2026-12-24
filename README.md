@@ -1,32 +1,35 @@
-# NEXUS
+# NEXUS Vision
 
-Retro-modern Java ME launcher shell for Nokia keypad phones.
+An Android 15-inspired Java ME launcher shell for classic Nokia keypad phones.
 
-## Target
-- Reference phone: Nokia 2690 (128 x 160)
-- Compatibility baseline: CLDC 1.1 and MIDP 2.0 APIs
-- Adaptive layout based on Canvas.getWidth() and getHeight()
-- D-pad, center/select, common Nokia softkeys, numeric shortcuts
+## Target platform
+- Reference device: Nokia 2690 (RM-635), 128 × 160 display
+- Runtime: CLDC 1.1 / MIDP 2.0
+- Input: D-pad, center/select, Nokia softkeys, numeric shortcuts
+- Package: Java ME MIDlet (JAR + JAD), not an Android APK
 
-## Current scope
-NEXUS 1.0 is a launcher interface shell with a selectable app grid, clock, and information screen. It does not yet discover or launch arbitrary installed MIDlets; that behavior is firmware/vendor dependent.
+## Vision skin update
+- Material You-inspired rounded surfaces and purple tonal palette
+- Dark and light appearance modes
+- Theme preference saved with Java ME RMS
+- Clock/date, lock screen, compact app grid and keypad navigation
+- Layout adapts to the actual Canvas dimensions
 
-## Build on GitHub
-Push to `main` or `master`, or run the **NEXUS Java ME build** workflow manually from the Actions tab. The workflow compiles against the MicroEmulator CLDC 1.1 / MIDP 2.0 API stubs, then runs ProGuard in Micro Edition mode to add CLDC StackMap preverification data. Shrinking, optimization, and obfuscation are disabled.
+## Honest feature status
+The current build is a launcher shell. Settings and theme persistence work locally. Phone, Messages, Contacts, Gallery, Music, Tools and Calendar are visible launcher entries, but their device-service integrations are not implemented yet. They display an unavailable notice rather than invented contacts, messages, photos or media.
 
-The workflow uploads a preverified JAR and a matching JAD as the `NEXUS-build` artifact.
+Java ME service access is device- and firmware-dependent. File browsing may require JSR-75 FileConnection; contacts/calendar may require JSR-75 PIM; SMS access is not universally exposed to MIDlets. These must be detected and permission-tested on the target phone before being advertised as functional.
 
-**Important:** A successful CI build confirms compilation, packaging, and the configured preverification step. It does not prove compatibility with every Nokia firmware or replace testing on the Nokia 2690.
+## Build
+The GitHub Actions workflow compiles against MicroEmulator CLDC 1.1 / MIDP 2.0 API stubs, then performs CLDC preverification and uploads a JAR/JAD artifact.
 
-## Files
-- `src/NEXUS.java` - MIDlet lifecycle and adaptive Canvas UI
-- `pom.xml` - reproducible Maven build and build-time tools
-- `.github/workflows/build.yml` - cloud build, CLDC preverification, and packaging
-- `manifest.mf` - reference JAR manifest
-- `NEXUS.jad` - local descriptor template
+A successful CI build proves compilation, packaging and the configured preverification step only. It does not prove compatibility with every Nokia firmware; final validation must be performed on a Nokia 2690 or a suitable emulator.
 
-## Local build
-Requires JDK 8 and Maven 3. Run `mvn clean package` to compile and package. The GitHub Actions workflow additionally performs CLDC preverification before publishing the install candidate.
+## Project files
+- `src/NEXUS.java` — MIDlet lifecycle, Canvas UI, launcher navigation and settings
+- `pom.xml` — Maven build configuration
+- `.github/workflows/build.yml` — build and preverification workflow
+- `manifest.mf`, `NEXUS.jad` — Java ME metadata templates
 
-## License
-TBD.
+## Important
+NEXUS is intentionally a Java ME application. The Android 15 reference applies to its visual design only; this project is not being converted into a native Android application.
