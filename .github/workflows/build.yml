@@ -1,0 +1,50 @@
+name: NEXUS Java ME build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+
+      - name: Compile and package MIDlet
+        run: mvn --batch-mode --no-transfer-progress clean package
+
+      - name: Generate JAD descriptor
+        shell: bash
+        run: |
+          JAR="target/nexus-1.0.0.jar"
+          SIZE=$(stat -c%s "$JAR")
+          cat > target/NEXUS.jad <<EOF
+          MIDlet-Name: NEXUS
+          MIDlet-Version: 1.0.0
+          MIDlet-Vendor: fahad09belal
+          MIDlet-1: NEXUS,,NEXUS
+          MIDlet-Jar-URL: nexus-1.0.0.jar
+          MIDlet-Jar-Size: $SIZE
+          MicroEdition-Profile: MIDP-2.0
+          MicroEdition-Configuration: CLDC-1.1
+          EOF
+
+      - name: Upload build files
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXUS-build
+          path: |
+            target/nexus-1.0.0.jar
+            target/NEXUS.jad
+          if-no-files-found: error
+          retention-days: 14
