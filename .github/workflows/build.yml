@@ -26,6 +26,27 @@ jobs:
           javac -d build/test-classes src/Elf32Inspector.java tests/Elf32InspectorTest.java
           java -cp build/test-classes Elf32InspectorTest
 
+      - name: Test portable native C core
+        run: make -C native host-test
+
+      - name: Install ARM embedded toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi
+
+      - name: Cross-compile ARM9 native core
+        run: make -C native arm-core
+
+      - name: Upload ARM native core
+        uses: actions/upload-artifact@v7
+        with:
+          name: NEXUS-ARM9-native-core
+          path: |
+            native/build/nexus_core.arm.o
+            native/build/libnexus_core_arm9.a
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Compile and package MIDlet
         run: mvn --batch-mode --no-transfer-progress clean package
 
