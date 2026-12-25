@@ -103,7 +103,7 @@ def refresh_manifests():
         manifest = {
             "device": "Nokia 2690",
             "product_code": "RM-635",
-            "firmware_version": folder.name.removeprefix("RM-635-"),
+            "firmware_version": folder.name[len("RM-635-"): ],
             "components": files,
             "complete": all(k in files for k in KINDS),
             "note": "Imported files are catalogued only; this is not a bootable emulator image.",
