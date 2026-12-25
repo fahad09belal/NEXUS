@@ -57,3 +57,29 @@ Do not flash a generated object or experimental binary as firmware.
 - Device compatibility: https://github.com/s40homebrew/s40/blob/main/homebrew/docs/devices.md
 - Writing an application: https://github.com/s40homebrew/s40/blob/main/homebrew/docs/applications.md
 - SDK architecture: https://github.com/s40homebrew/s40/blob/main/homebrew/docs/architecture.md
+
+
+## Firmware already present in NEXUS
+
+The repository tree contains the user's RM-635 v10.65 firmware files at its
+root (no extra upload is needed):
+
+| File | Repository size | Git blob |
+|---|---:|---|
+| `rm635__10.65.mcusw` | 18,859,528 bytes | `83f7caec67371db608eef24b03021e28199efc59` |
+| `rm635__10.65.image_s_blue` | 10,629,344 bytes | `f78ed1ada718eb919ffd5d84c6677f443939df41` |
+| `rm635__10.65.ppm_mr` | 3,349,037 bytes | `f02d7b5d11c279505033e233dcaf72fd907184a0` |
+| `Nokia 2690 RM-635 flashfile9.blogspot.com.zip` | 22,893,665 bytes | `b779a5cd47ec7e7be731fe7c0b88d37981890240` |
+
+The MCU dump strings previously examined by the user include the diagnostic
+labels `CPU Version`, `MCU Version`, `DSP Version`, and the message
+`Cannot identify cpu`. These are diagnostic strings, not by themselves a
+processor identification or native application ABI. The user also reported
+a hardware-side ARM9 identification; preserve ARM9 as the working target
+assumption, while keeping exact core/revision and firmware execution details
+to be validated.
+
+Important: GitHub's normal text-file retrieval is not a reliable way to
+analyze these large binary firmware images. Do not treat a text/UTF-8 fetch
+or a partial base64 response as a complete binary inspection. The firmware
+is present in the repository, so do not ask the user to upload it again.
