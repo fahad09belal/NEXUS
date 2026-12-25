@@ -1,63 +1,42 @@
-# NEXUS
+# NEXUS Linux
 
-Retro-modern Java ME launcher shell for Nokia keypad phones, with a separate
-Linux host-side firmware-management utility.
+**NEXUS is now a native Linux port project for the Nokia 2690 (RM-635).**
+The goal is to boot Linux on the handset's own hardware. It is not a Java ME
+launcher and not a PC-based phone emulator.
 
-## Targets
-- Reference phone: Nokia 2690 (128 x 160)
-- Java ME baseline: CLDC 1.1 and MIDP 2.0 APIs
-- Linux host utility: Python 3 + Tkinter, designed to stay lightweight
+## Project status
 
-## Current scope
-NEXUS 1.0 is a launcher interface shell with a selectable app grid, clock, and
-information screen. It does not yet discover or launch arbitrary installed
-MIDlets; that behavior is firmware/vendor dependent.
+The repository currently contains Nokia RM-635 Series 40 firmware components
+and a lightweight Linux-hosted firmware manager. It does **not** yet contain
+a Linux kernel port or a bootable Linux image.
 
-The Linux Firmware Manager imports Nokia 2690 RM-635 firmware components,
-organizes them into local profiles, and records file sizes and SHA-256
-checksums. It does **not** execute or boot the proprietary BB5 firmware. A
-separate chipset, CPU, memory, peripheral, and boot-process emulation core is
-still required.
+Read [the native port plan](port/README.md) for the hardware facts, unknowns,
+and staged bring-up plan.
 
-## Linux Firmware Manager
-See [host/linux/README.md](host/linux/README.md).
+## Linux host utility
 
-Run from the repository root:
+The firmware manager is a development utility used to catalogue the existing
+firmware files. It is not the operating system that will run on the phone.
 
 ```sh
+sudo apt install python3 python3-tk
 python3 host/linux/nexus_firmware_manager.py
 ```
 
-It accepts RM-635 `image_s_blue`, `mcusw`, and `ppm_mr` files individually
-or from a ZIP archive. Imported profiles are stored under
+The manager imports RM-635 files and stores profiles under
 `~/.local/share/nexus/firmware/`.
 
-## Build the Java ME JAR
-Push to `main` or `master`, or run the **NEXUS Java ME build** workflow
-manually from the Actions tab. The workflow compiles against the
-MicroEmulator CLDC 1.1 / MIDP 2.0 API stubs, then runs ProGuard in Micro Edition
-mode to add CLDC StackMap preverification data. Shrinking, optimization, and
-obfuscation are disabled.
+## Legacy Java ME launcher
 
-The workflow uploads a preverified JAR and a matching JAD as the
-`NEXUS-build` artifact.
+The old Java ME launcher source remains in `src/NEXUS.java` for historical
+reference only. It is no longer the project's product direction.
 
-**Important:** A successful CI build confirms compilation, packaging, and the
-configured preverification step. It does not prove compatibility with every
-Nokia firmware or replace testing on the Nokia 2690.
+## Hardware/boot limitation
 
-## Files
-- `src/NEXUS.java` - MIDlet lifecycle and adaptive Canvas UI
-- `host/linux/nexus_firmware_manager.py` - Linux firmware importer/catalogue
-- `host/linux/README.md` - Linux utility setup and usage
-- `pom.xml` - reproducible Maven build and build-time tools
-- `.github/workflows/build.yml` - cloud build, CLDC preverification, packaging
-- `manifest.mf` - reference JAR manifest
-- `NEXUS.jad` - local descriptor template
+ARM9 identification is a useful starting point, but a native Linux boot also
+requires the exact CPU core and board-level support for memory, interrupts,
+timers, storage, display, and the boot handoff. The existing Nokia firmware
+files are not themselves a Linux kernel or root filesystem.
 
-## Local Java ME build
-Requires JDK 8 and Maven 3. Run `mvn clean package` to compile and package.
-The GitHub Actions workflow additionally performs CLDC preverification.
-
-## License
-TBD.
+No tool in this repository currently flashes the handset. Keep all early
+development non-destructive until a verified recovery path is available.
