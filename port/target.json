@@ -1,0 +1,23 @@
+{
+  "project": "NEXUS Linux",
+  "device": "Nokia 2690",
+  "product_code": "RM-635",
+  "goal": "Boot a native Linux kernel on the handset hardware",
+  "cpu_family_working_assumption": "ARM9",
+  "platform_family_reported": "Nokia RAP2G/RAP3G; RAP3Gv3 appears in public repair reports",
+  "exact_cpu_core": null,
+  "soc_revision": null,
+  "ram_map": null,
+  "flash_map": null,
+  "boot_handoff": null,
+  "kernel_status": "not_ported",
+  "root_filesystem_status": "not_created",
+  "display_driver_status": "unknown",
+  "input_driver_status": "unknown",
+  "audio_driver_status": "unknown",
+  "notes": [
+    "Existing RM-635 MCU/PPM/IMAGE files are proprietary Series 40 firmware components, not Linux images.",
+    "Do not assume a generic ARM kernel will boot without board-specific support.",
+    "Do not write images to handset storage until a verified recovery method and boot path exist."
+  ]
+}
