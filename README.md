@@ -72,6 +72,7 @@ java -cp build/test-classes Elf32InspectorTest
 - `tests/Elf32InspectorTest.java` — parser regression harness
 - `docs/ARCHITECTURE.md` — system architecture and current status
 - `docs/ARM9_PORTING.md` — target-native porting requirements
+- `docs/RM635_FIRMWARE_ANALYSIS.md` — byte-level findings from the committed RM-635 v10.65 firmware
 - `docs/ELF32.md` — ELF inspection scope and limitations
 - `docs/TESTING.md` — desktop and device testing guide
 - `pom.xml` — Maven build configuration
