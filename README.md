@@ -40,3 +40,8 @@ files are not themselves a Linux kernel or root filesystem.
 
 No tool in this repository currently flashes the handset. Keep all early
 development non-destructive until a verified recovery path is available.
+
+
+## Native Linux userspace work
+
+NEXUS now includes an experimental Buildroot/BusyBox minimal initramfs project under [`linux/`](linux/README.md). This builds a userspace archive only; it is not a bootable Nokia image. See the hardware gaps before attempting kernel bring-up.
