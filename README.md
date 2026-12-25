@@ -1,32 +1,82 @@
 # NEXUS
 
-Retro-modern Java ME launcher shell for Nokia keypad phones.
+NEXUS is a Nokia 2690-focused Java ME launcher shell and the foundation for
+a future target-native port/runtime investigation.
 
-## Target
-- Reference phone: Nokia 2690 (128 x 160)
-- Compatibility baseline: CLDC 1.1 and MIDP 2.0 APIs
-- Adaptive layout based on Canvas.getWidth() and getHeight()
-- D-pad, center/select, common Nokia softkeys, numeric shortcuts
+## Target device
 
-## Current scope
-NEXUS 1.0 is a launcher interface shell with a selectable app grid, clock, and information screen. It does not yet discover or launch arbitrary installed MIDlets; that behavior is firmware/vendor dependent.
+- Device: Nokia 2690
+- Platform: Series 40
+- Java baseline: CLDC 1.1 / MIDP 2.0
+- Reference display: 128 x 160
+- CPU target: ARM9 (reported by the project's hardware investigation)
+- Firmware family: BB5 / RAPGSM (reported)
 
-## Build on GitHub
-Push to `main` or `master`, or run the **NEXUS Java ME build** workflow manually from the Actions tab. The workflow compiles against the MicroEmulator CLDC 1.1 / MIDP 2.0 API stubs, then runs ProGuard in Micro Edition mode to add CLDC StackMap preverification data. Shrinking, optimization, and obfuscation are disabled.
+CPU, memory and firmware figures are recorded as project target assumptions;
+they must be verified against the exact board revision and firmware before a
+native backend depends on them.
 
-The workflow uploads a preverified JAR and a matching JAD as the `NEXUS-build` artifact.
+## What is implemented
 
-**Important:** A successful CI build confirms compilation, packaging, and the configured preverification step. It does not prove compatibility with every Nokia firmware or replace testing on the Nokia 2690.
+- Java ME MIDlet lifecycle and Canvas UI.
+- Lock screen, clock/date, six-tile launcher, keypad/D-pad navigation and
+  Nokia softkey handling.
+- Central Nokia 2690 target profile.
+- ELF32 identification and header inspection, including ARM machine detection.
+- Runtime capability reporting that explicitly distinguishes inspection
+  from execution.
+- Desktop regression tests for ELF header parsing.
+- GitHub Actions build and CLDC preverification workflow.
 
-## Files
-- `src/NEXUS.java` - MIDlet lifecycle and adaptive Canvas UI
-- `pom.xml` - reproducible Maven build and build-time tools
-- `.github/workflows/build.yml` - cloud build, CLDC preverification, and packaging
-- `manifest.mf` - reference JAR manifest
-- `NEXUS.jad` - local descriptor template
+## What is not implemented yet
 
-## Local build
-Requires JDK 8 and Maven 3. Run `mvn clean package` to compile and package. The GitHub Actions workflow additionally performs CLDC preverification before publishing the install candidate.
+- Native ARM instruction execution.
+- ELF segment mapping, relocation, process setup or binary launching.
+- Linux syscall/API compatibility.
+- JNI or arbitrary native-library loading from the MIDP application.
+- Discovery and launch of arbitrary installed MIDlets.
+
+**An ARM ELF header is not proof that a file can run on Series 40.** A Linux
+ARM executable expects a Linux userspace ABI; the Java ME environment does
+not provide that ABI. NEXUS needs a real, firmware-supported native backend
+or a separately engineered runtime before it can execute native binaries.
+
+## Build
+
+The GitHub Actions workflow compiles the MIDlet against CLDC 1.1 / MIDP 2.0
+API stubs, runs the parser regression tests, and performs the configured
+CLDC preverification/package step.
+
+Push to `main` or `master`, or run the workflow manually from Actions.
+The workflow publishes a `NEXUS-build` artifact containing the preverified
+JAR and matching JAD descriptor.
+
+A successful CI build confirms compilation, parser tests, packaging and the
+configured preverification step. It does not prove compatibility with every
+Nokia firmware or demonstrate native code execution.
+
+## Desktop parser tests
+
+```sh
+mkdir -p build/test-classes
+javac -d build/test-classes src/Elf32Inspector.java tests/Elf32InspectorTest.java
+java -cp build/test-classes Elf32InspectorTest
+```
+
+## Project layout
+
+- `src/NEXUS.java` — MIDlet and launcher UI
+- `src/NexusTarget.java` — target profile constants
+- `src/NexusRuntime.java` — runtime capability boundary
+- `src/Elf32Inspector.java` — ELF32 header inspector (not a loader)
+- `tests/Elf32InspectorTest.java` — parser regression harness
+- `docs/ARCHITECTURE.md` — system architecture and current status
+- `docs/ARM9_PORTING.md` — target-native porting requirements
+- `docs/ELF32.md` — ELF inspection scope and limitations
+- `docs/TESTING.md` — desktop and device testing guide
+- `pom.xml` — Maven build configuration
+- `.github/workflows/build.yml` — build and artifact workflow
 
 ## License
+
 TBD.
