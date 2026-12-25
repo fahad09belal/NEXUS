@@ -25,6 +25,45 @@ device profile is developed and tested. Do not select a 6300 or 6303 profile
 for the 2690 merely because the phones share Series 40 branding or a
 related chipset family.
 
+## RM-635 v10.65 firmware scan
+
+The firmware is already tracked at the repository root as
+`rm635__10.65.mcusw` (18,859,528 bytes). The binary was retrieved from the
+`feature/native-arm9-core` repository revision and scanned as bytes, not
+through a UTF-8 text conversion.
+
+The following ASCII fingerprints were found in the image:
+
+| Offset | Embedded string | What it supports |
+|---:|---|---|
+| `0x735a` | `RAP3G with 235,2 MHz` | RAP3G platform identification and a 235.2 MHz clock string |
+| `0x73f6` | `HW : RAPv2` | RAP hardware-family diagnostic |
+| `0x7406` | `HW : RAPv3.01` | RAP hardware revision diagnostic |
+| `0x7463` | `HW : RAPv3.03` | RAP hardware revision diagnostic |
+| `0x54` | `BB5` / `BB5 ALGORITHM` | BB5 firmware/update packaging |
+| `0x2d95` | `Tahvo VCore`, `Betty VCore` | Power-management hardware paths |
+| `0x84db` | `SDRAM`, `NOR Flash` | Memory configuration/reporting routines |
+| `0x48fa7` | `Processor register dump` | CPU exception/debug register reporting |
+| `0x49021` | `Storing ARM regs` | ARM register save/debug path |
+
+These are real firmware strings at the listed byte offsets. They strengthen
+the evidence for the RAP3G/BB5 target and its reported 235.2 MHz operating
+clock. They do **not** establish the exact ARM core revision, a callable
+native application ABI, a safe executable RAM region, or a supported
+application loader. The strings `CPU Version`, `MCU Version`, `DSP Version`
+and `Cannot identify cpu` are diagnostic labels/messages, not proof of an
+application interface.
+
+A repeatable read-only string triage tool is provided at
+`tools/inspect_rm635_firmware.py`. Run it with:
+
+```sh
+python3 tools/inspect_rm635_firmware.py rm635__10.65.mcusw
+```
+
+The tool only reads the image and prints matching ASCII strings and offsets.
+It does not modify, repackage, or flash firmware.
+
 ## Required RM-635 porting work
 
 1. Identify the exact phone firmware build and board revision.
@@ -57,29 +96,3 @@ Do not flash a generated object or experimental binary as firmware.
 - Device compatibility: https://github.com/s40homebrew/s40/blob/main/homebrew/docs/devices.md
 - Writing an application: https://github.com/s40homebrew/s40/blob/main/homebrew/docs/applications.md
 - SDK architecture: https://github.com/s40homebrew/s40/blob/main/homebrew/docs/architecture.md
-
-
-## Firmware already present in NEXUS
-
-The repository tree contains the user's RM-635 v10.65 firmware files at its
-root (no extra upload is needed):
-
-| File | Repository size | Git blob |
-|---|---:|---|
-| `rm635__10.65.mcusw` | 18,859,528 bytes | `83f7caec67371db608eef24b03021e28199efc59` |
-| `rm635__10.65.image_s_blue` | 10,629,344 bytes | `f78ed1ada718eb919ffd5d84c6677f443939df41` |
-| `rm635__10.65.ppm_mr` | 3,349,037 bytes | `f02d7b5d11c279505033e233dcaf72fd907184a0` |
-| `Nokia 2690 RM-635 flashfile9.blogspot.com.zip` | 22,893,665 bytes | `b779a5cd47ec7e7be731fe7c0b88d37981890240` |
-
-The MCU dump strings previously examined by the user include the diagnostic
-labels `CPU Version`, `MCU Version`, `DSP Version`, and the message
-`Cannot identify cpu`. These are diagnostic strings, not by themselves a
-processor identification or native application ABI. The user also reported
-a hardware-side ARM9 identification; preserve ARM9 as the working target
-assumption, while keeping exact core/revision and firmware execution details
-to be validated.
-
-Important: GitHub's normal text-file retrieval is not a reliable way to
-analyze these large binary firmware images. Do not treat a text/UTF-8 fetch
-or a partial base64 response as a complete binary inspection. The firmware
-is present in the repository, so do not ask the user to upload it again.
