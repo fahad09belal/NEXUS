@@ -74,7 +74,7 @@ public final class Elf32Inspector {
         int phentsize = u16(image, 42, little);
         int phnum = u16(image, 44, little);
 
-        if (ehsize < 52)
+        if (ehsize < 52 || ehsize > image.length)
             throw new IllegalArgumentException("Invalid ELF header size");
         if (phnum > 0 && phentsize < 32)
             throw new IllegalArgumentException("Invalid program header size");
