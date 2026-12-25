@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Extract useful ASCII fingerprints from an RM-635 firmware image.
+"""Extract read-only ASCII fingerprints from an RM-635 firmware image.
 
-This is a read-only triage tool. It does not patch, repackage, or flash firmware.
+This is a triage tool only. It does not patch, repackage, or flash firmware.
 """
 from __future__ import annotations
 
@@ -10,7 +10,8 @@ import re
 from pathlib import Path
 
 PATTERNS = re.compile(
-    rb"RAP3G with [^\x00\r\n]{1,80}|HW : RAPv[0-9.]+|"
+    rb"RAP3G with [^\x00\r\n]{1,80}|RAPGSM|HW : RAPv[0-9.]+|"
+    rb"loader_ICPR[0-9A-Za-z_]+|Elf2flash [^\x00\r\n]{1,40}|"
     rb"BB5|Tahvo|Betty|Retu|VCore|SDRAM|NOR Flash|"
     rb"Processor register dump|Storing ARM regs|"
     rb"CPU Version|MCU Version|DSP Version|HAL version|"
@@ -27,13 +28,9 @@ def main() -> int:
     data = args.firmware.read_bytes()
     print(f"file={args.firmware}")
     print(f"size={len(data)} bytes")
+    print(f"standard_elf_magic_present={data.find(bytes.fromhex('7f454c46')) >= 0}")
     print("matches:")
-    seen: set[tuple[int, bytes]] = set()
     for match in PATTERNS.finditer(data):
-        key = (match.start(), match.group())
-        if key in seen:
-            continue
-        seen.add(key)
         value = match.group().decode("ascii", errors="replace")
         print(f"  0x{match.start():08x}  {value}")
     return 0
