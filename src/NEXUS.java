@@ -212,13 +212,23 @@ public final class NEXUS extends MIDlet {
             g.setColor(WHITE);
             g.setFont(Font.getFont(Font.FACE_SYSTEM,
                     Font.STYLE_PLAIN, Font.SIZE_SMALL));
-            g.drawString("Module not available", w / 2, 65,
-                    Graphics.TOP | Graphics.HCENTER);
-            g.drawString("on this build yet.", w / 2, 78,
-                    Graphics.TOP | Graphics.HCENTER);
-            g.setColor(MUTED);
-            g.drawString("No demo data is shown.", w / 2, 103,
-                    Graphics.TOP | Graphics.HCENTER);
+            if (selected == 4) {
+                g.drawString("ARM9 target profile", w / 2, 65,
+                        Graphics.TOP | Graphics.HCENTER);
+                g.drawString("ELF32 inspector ready", w / 2, 78,
+                        Graphics.TOP | Graphics.HCENTER);
+                g.setColor(MUTED);
+                g.drawString("Native backend required", w / 2, 103,
+                        Graphics.TOP | Graphics.HCENTER);
+            } else {
+                g.drawString("Module not available", w / 2, 65,
+                        Graphics.TOP | Graphics.HCENTER);
+                g.drawString("on this build yet.", w / 2, 78,
+                        Graphics.TOP | Graphics.HCENTER);
+                g.setColor(MUTED);
+                g.drawString("No demo data is shown.", w / 2, 103,
+                        Graphics.TOP | Graphics.HCENTER);
+            }
         }
 
         private void drawSoftkeys(Graphics g, int w, int h) {

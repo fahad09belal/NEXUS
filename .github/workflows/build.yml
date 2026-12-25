@@ -20,6 +20,12 @@ jobs:
           java-version: '8'
           cache: maven
 
+      - name: Run ELF inspector regression tests
+        run: |
+          mkdir -p build/test-classes
+          javac -d build/test-classes src/Elf32Inspector.java tests/Elf32InspectorTest.java
+          java -cp build/test-classes Elf32InspectorTest
+
       - name: Compile and package MIDlet
         run: mvn --batch-mode --no-transfer-progress clean package
 
