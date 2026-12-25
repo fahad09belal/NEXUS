@@ -35,6 +35,48 @@ ASCII strings found in the binary include:
 
 The `OMAP` match found elsewhere is inside a resource identifier (`QGN_MENU_SINGLE_OMAPOC`); it is not evidence that the handset uses an OMAP processor.
 
+## Additional verified MCU-loader fingerprints
+
+A second byte-level pass over the full 18,859,528-byte MCU image found:
+
+| File offset | Exact embedded string | Interpretation |
+|---:|---|---|
+| `0x735a` | `RAP3G with 235,2 MHz` | Loader diagnostic identifies a RAP3G configuration with a 235.2 MHz label |
+| `0x745e` | `HW : RAPv2` | Hardware-family diagnostic |
+| `0x746a` | `HW : RAPv3.01` | Hardware-revision diagnostic |
+| `0x747a` | `HW : RAPv3.03` | Hardware-revision diagnostic |
+| `0x5763`, `0x5b95`, `0x5fc7` | `loader_ICPR72_09w51` | Repeated loader build identifier |
+| `0xfa` | `Elf2flash 09.07.000` | Firmware image/toolchain provenance string |
+| `0x84b2` | `hw_conf: SDRAM: %d MB at %08X` | Hardware-configuration reporting format |
+| `0x84d2` | `hw_conf: NOR Flash 1: %d MB` | NOR flash configuration reporting format |
+| `0x84ee` | `hw_conf: NOR Flash 0: %d MB` | NOR flash configuration reporting format |
+| `0x857c` | `hw_conf: MCU speed: %3.1lf MHz` | Runtime hardware-configuration reporting format |
+| `0x85a2` | `hw_conf: DSP speed: %3.1lf MHz` | Runtime hardware-configuration reporting format |
+
+The strings establish that this image contains RAP3G/BB5 loader and hardware
+configuration code, and that the loader has diagnostic paths for SDRAM, NOR
+flash, MCU speed and DSP speed. The format strings do not disclose the actual
+runtime memory sizes or base addresses; those values are supplied dynamically
+by the hardware-configuration records.
+
+A byte scan found no standard ELF magic sequence (`7f 45 4c 46`) in this
+MCU image. This means the file is not itself a conventional ELF container;
+it does not identify the internal executable layout or rule out embedded
+code in Nokia-specific firmware structures.
+
+The same scan searched for textual core identifiers such as ARM9TDMI,
+ARM926, ARMv4, ARMv5 and Cortex names and found none. This is not a
+disassembly-based CPU identification. The `RAP3G with 235,2 MHz` label is
+stronger evidence for the target's RAP3G/235.2 MHz platform description, but
+the exact ARM core and instruction-set profile remain unconfirmed.
+
+The repository's read-only scanner now reports these loader fingerprints and
+whether standard ELF magic is present:
+
+```sh
+python3 tools/inspect_rm635_firmware.py rm635__10.65.mcusw
+```
+
 ## Companion image observations
 
 - `image_s_blue` has a related Nokia firmware container header and contains repeated `RM-635`, `Nokia 2690`, `10.65`, and `09-12-10` strings.
