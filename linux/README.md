@@ -37,7 +37,7 @@ git clone https://github.com/buildroot/buildroot.git ../buildroot
 Then:
 
 ```sh
-./linux/scripts/build-rootfs.sh ../buildroot
+sh linux/scripts/build-rootfs.sh ../buildroot
 ```
 
 Output: `output/images/rootfs.cpio.gz` inside the Buildroot checkout.
