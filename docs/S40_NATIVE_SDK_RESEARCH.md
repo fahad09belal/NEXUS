@@ -64,6 +64,27 @@ python3 tools/inspect_rm635_firmware.py rm635__10.65.mcusw
 The tool only reads the image and prints matching ASCII strings and offsets.
 It does not modify, repackage, or flash firmware.
 
+
+## RM-635 system-image scan
+
+The companion `rm635__10.65.image_s_blue` image (10,629,344 bytes) was
+also scanned as binary data. It contains these useful strings:
+
+- `RM-635` model identifiers, including a phone-profile XML element
+  `<Phone Model="RM-635" SettingsVersion="1.1">`.
+- Multiple `MicroEdition-Profile: MIDP-2.0` manifest entries.
+- MIDlet permission declarations for Java ME APIs such as file access,
+  HTTP/HTTPS, sockets, SMS and Bluetooth.
+- A `<nativelinks>` configuration section with menu links labelled for
+  Java applications such as Java Calc and Java Email.
+
+This is direct evidence that the bundled system image contains a Java ME
+MIDP 2.0 application environment and model-specific UI configuration.
+The `nativelinks` label is a firmware configuration label; it does not
+prove that arbitrary third-party ARM native payloads can be loaded through
+that menu. We still need to identify a real loader/ABI and its validation
+rules before implementing a device adapter.
+
 ## Required RM-635 porting work
 
 1. Identify the exact phone firmware build and board revision.
