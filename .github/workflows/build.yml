@@ -2,7 +2,7 @@ name: NEXUS Java ME build
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, nexus-arm-linux-runtime ]
   pull_request:
   workflow_dispatch:
 
@@ -11,10 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Set up JDK 8
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v4
         with:
           distribution: zulu
           java-version: '8'
@@ -23,7 +23,10 @@ jobs:
       - name: Compile and package MIDlet
         run: mvn --batch-mode --no-transfer-progress clean package
 
-      - name: Run ARM runtime subset smoke tests\n        run: java -cp target/classes nexus.arm.ArmRuntimeSelfTest\n\n      - name: Prepare CLDC preverification libraries
+      - name: Run ARM runtime subset smoke tests
+        run: java -cp target/classes nexus.arm.ArmRuntimeSelfTest
+
+      - name: Prepare CLDC preverification libraries
         run: >
           mvn --batch-mode --no-transfer-progress
           dependency:copy-dependencies
@@ -62,7 +65,7 @@ jobs:
           EOF
 
       - name: Upload build files
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: NEXUS-build
           path: |
