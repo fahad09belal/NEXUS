@@ -37,7 +37,8 @@ on a desktop does not prove compatibility with the Nokia 2690 implementation.
 - Select **Linux** with the center/OK key.
 - Type commands using the phone keypad; press center/OK to execute.
 - Use `help` to list commands.
-- Use `exit` or key `0` to return to NEXUS.
+- Use `exit` or the `#` key to return to NEXUS.
+- Enter letters with multi-tap keypad input; `*` deletes the last character.
 
 ## Project areas
 
