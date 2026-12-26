@@ -167,7 +167,7 @@ public final class NEXUS extends MIDlet {
             int left = 5;
             int top = 43;
             int cw = (w - left * 2 - gap * 2) / cols;
-            int ch = (h - top - 24 - gap) / 2;
+            int ch = (h - top - 24 - gap) / 3;
             if (ch > 43) ch = 43;
 
             for (int i = 0; i < labels.length; i++) {
