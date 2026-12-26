@@ -62,3 +62,32 @@ accurate emulator. Do not overwrite the handset firmware.
 
 Each milestone must be labelled accurately; a simulated command must never be
 presented as a Linux kernel or a working native binary.
+
+## ARM guest-runtime foundation (experimental)
+
+The branch now also contains reusable guest-side building blocks:
+
+- `GuestMemory`: bounded little-endian guest RAM with checked accesses.
+- `Armv5Cpu`: ARM-state interpreter subset for basic data processing,
+  immediate/register operands, branches, single data transfers, and SVC hooks.
+- `Elf32Loader`: strict ELF32 little-endian ARM executable header and
+  PT_LOAD segment loader for static images.
+- `LinuxSyscalls`: initial ARM EABI bridge for exit, stdin/stdout write/read,
+  getpid, brk, and uname; unsupported calls return ENOSYS.
+- `LinuxGuestRuntime`: joins the above components and runs bounded slices.
+- `test/ArmCoreSelfTest.java` and `scripts/test-arm-core.sh`: host smoke tests,
+  included in the pull-request CI workflow.
+
+This is **not a Linux bootable environment yet**. The interpreter lacks a
+large part of ARMv5 (Thumb, multiply, block transfers, exceptions, CP15/MMU,
+unaligned access behavior, coprocessors, precise flags and more). The guest
+runtime has no virtual filesystem, dynamic linker, signals, process model,
+threads, memory mapping, or kernel. The syscall bridge is only a small ABI
+stub. A normal Buildroot dynamically linked executable will not run yet.
+The terminal UI does not invoke this runtime automatically.
+
+Next requirements: broaden ARM instruction coverage with instruction-level
+tests; implement page/permission-aware memory and ELF validation; provide an
+ARM EABI userspace loader and static test binaries; add a VFS and file syscalls;
+then implement the minimum kernel ABI expected by BusyBox. Benchmark memory,
+speed and battery impact on a real RM-635 before promising feasibility.
