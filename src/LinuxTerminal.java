@@ -173,7 +173,7 @@ public final class LinuxTerminal extends Canvas {
             repaint();
             return;
         }
-        if (keyCode == KEY_BACKSPACE || keyCode == -8) {
+        if (keyCode == -8) {
             if (input.length() > 0)
                 input = input.substring(0, input.length() - 1);
             repaint();
