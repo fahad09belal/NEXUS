@@ -23,7 +23,7 @@ jobs:
       - name: Compile and package MIDlet
         run: mvn --batch-mode --no-transfer-progress clean package
 
-      - name: Prepare CLDC preverification libraries
+      - name: Run ARM runtime subset smoke tests\n        run: java -cp target/classes nexus.arm.ArmRuntimeSelfTest\n\n      - name: Prepare CLDC preverification libraries
         run: >
           mvn --batch-mode --no-transfer-progress
           dependency:copy-dependencies
