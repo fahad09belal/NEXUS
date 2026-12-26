@@ -50,7 +50,10 @@ public final class Armv5Cpu {
         }
     }
     private void nz(int value) { n = value < 0; z = value == 0; }
-    private int reg(int index) { return r[index & 15]; }
+    private int reg(int index) {
+        index &= 15;
+        return index == 15 ? r[15] + 4 : r[index];
+    }
     private int operand2(int ins) {
         if ((ins & 0x02000000) != 0) {
             int imm = ins & 255;
