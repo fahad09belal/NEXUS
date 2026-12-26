@@ -31,10 +31,14 @@ public final class NEXUS extends MIDlet {
         notifyDestroyed();
     }
 
+    void openLinuxConsole() {
+        NexusLinuxLauncher.open(this, Display.getDisplay(this).getCurrent());
+    }
+
     private static final class NexusCanvas extends Canvas implements Runnable {
         private final NEXUS app;
         private final String[] labels = {
-            "Phone", "Messages", "Gallery", "Music", "Tools", "Settings"
+            "Phone", "Messages", "Gallery", "Music", "Linux", "Settings"
         };
         private int selected;
         private boolean locked = true;
@@ -250,6 +254,7 @@ public final class NEXUS extends MIDlet {
             }
             if (keyCode == -6 || action == FIRE || keyCode == KEY_NUM5) {
                 if (info) info = false;
+                else if (selected == 4) { app.openLinuxConsole(); return; }
                 else info = true;
                 repaint();
                 return;
