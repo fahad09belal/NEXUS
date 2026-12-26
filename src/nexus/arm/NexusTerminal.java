@@ -5,7 +5,7 @@ import javax.microedition.lcdui.TextField;
 import javax.microedition.lcdui.StringItem;
 import javax.microedition.lcdui.Command;
 import javax.microedition.lcdui.CommandListener;
-import javax.microedition.lcdui.Displayable;
+import javax.microedition.lcdui.Displayable;\nimport javax.microedition.lcdui.Display;
 import javax.microedition.midlet.MIDlet;
 
 /**
@@ -13,7 +13,7 @@ import javax.microedition.midlet.MIDlet;
  * It does not claim to be a Linux shell: guest execution is not integrated yet.
  */
 public final class NexusTerminal extends Form implements CommandListener {
- private final MIDlet app;
+ private final MIDlet app;\n private final Displayable home;
  private final TextField input;
  private final StringItem output;
  private final Command run=new Command("Run",Command.OK,1);
@@ -27,12 +27,12 @@ public final class NexusTerminal extends Form implements CommandListener {
   addCommand(run);addCommand(back);setCommandListener(this);
  }
  public void commandAction(Command c,Displayable d) {
-  if(c==back){app.notifyPaused();return;}
+  if(c==back){if(home!=null)Display.getDisplay(app).setCurrent(home);return;}
   String cmd=input.getString().trim();String result;
   if("help".equals(cmd)) result="help  show commands\nstatus  runtime readiness\nuname  show guest target\nexit  close console\n";
   else if("status".equals(cmd)) result="CPU: partial ARM-state interpreter\nRAM: bounded guest memory\nELF: ARM ET_EXEC loader prototype\nVFS: in-memory only\nSyscalls: exit/write subset\nUserspace: not executable yet\nKernel: not included\n";
   else if("uname".equals(cmd)) result="NEXUS guest target: ARM Linux EABI (prototype)\n";
-  else if("exit".equals(cmd)){app.notifyPaused();return;}
+  else if("exit".equals(cmd)){if(home!=null)Display.getDisplay(app).setCurrent(home);return;}
   else result="Command unavailable. This diagnostic console is not a Linux shell.\n";
   output.setText(output.getText()+"> "+cmd+"\n"+result);
   input.setString("");
