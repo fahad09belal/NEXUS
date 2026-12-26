@@ -19,6 +19,9 @@ public final class LinuxTerminal extends Canvas {
     private String input = "";
     private String status = "NEXUS MicroShell";
     private boolean closed;
+    private int lastTapKey = -1;
+    private long lastTapTime;
+    private int tapIndex;
 
     private static final int BG = 0x06110C;
     private static final int GREEN = 0x9BE879;
@@ -148,13 +151,19 @@ public final class LinuxTerminal extends Canvas {
             prompt = prompt.substring(prompt.length() - max);
         g.drawString(prompt, 3, h - 24, Graphics.TOP | Graphics.LEFT);
         g.setColor(MUTED);
-        g.drawString("FIRE: run  0: exit  UP/DOWN: scroll",
+        g.drawString("OK: run  #: exit  *: backspace",
                 3, h - 11, Graphics.TOP | Graphics.LEFT);
     }
 
     protected void keyPressed(int keyCode) {
-        if (keyCode == KEY_NUM0 || keyCode == -7) {
+        if (keyCode == KEY_POUND || keyCode == -7) {
             closeTerminal();
+            return;
+        }
+        if (keyCode == KEY_STAR) {
+            if (input.length() > 0) input = input.substring(0, input.length() - 1);
+            lastTapKey = -1;
+            repaint();
             return;
         }
         int action = getGameAction(keyCode);
@@ -179,15 +188,26 @@ public final class LinuxTerminal extends Canvas {
             repaint();
             return;
         }
-        char c = getKeyName(keyCode).length() == 1
-                ? getKeyName(keyCode).charAt(0) : 0;
-        if (c >= 32 && c <= 126 && input.length() < 70) {
-            input += c;
+        if (keyCode >= KEY_NUM0 && keyCode <= KEY_NUM9) {
+            int digit = keyCode - KEY_NUM0;
+            String[] keys = { " ", ".,!?1", "abc2", "def3", "ghi4",
+                              "jkl5", "mno6", "pqrs7", "tuv8", "wxyz9" };
+            String group = keys[digit];
+            long now = System.currentTimeMillis();
+            if (digit == lastTapKey && now - lastTapTime < 1000
+                    && input.length() > 0) {
+                tapIndex = (tapIndex + 1) % group.length();
+                input = input.substring(0, input.length() - 1)
+                        + group.charAt(tapIndex);
+            } else if (input.length() < 70) {
+                tapIndex = 0;
+                input += group.charAt(0);
+            }
+            lastTapKey = digit;
+            lastTapTime = now;
             repaint();
-        } else if (keyCode >= KEY_NUM0 && keyCode <= KEY_NUM9) {
-            char digit = (char)('0' + keyCode - KEY_NUM0);
-            if (input.length() < 70) input += digit;
-            repaint();
+            return;
         }
+        lastTapKey = -1;
     }
 }
