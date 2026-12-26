@@ -31,10 +31,18 @@ public final class NEXUS extends MIDlet {
         notifyDestroyed();
     }
 
+    Canvas getHomeCanvas() {
+        return canvas;
+    }
+
+    void openLinuxTerminal() {
+        Display.getDisplay(this).setCurrent(new LinuxTerminal(this));
+    }
+
     private static final class NexusCanvas extends Canvas implements Runnable {
         private final NEXUS app;
         private final String[] labels = {
-            "Phone", "Messages", "Gallery", "Music", "Tools", "Settings"
+            "Phone", "Messages", "Gallery", "Music", "Tools", "Settings", "Linux"
         };
         private int selected;
         private boolean locked = true;
@@ -159,7 +167,7 @@ public final class NEXUS extends MIDlet {
             int left = 5;
             int top = 43;
             int cw = (w - left * 2 - gap * 2) / cols;
-            int ch = (h - top - 24 - gap) / 2;
+            int ch = (h - top - 24 - gap) / 3;
             if (ch > 43) ch = 43;
 
             for (int i = 0; i < labels.length; i++) {
@@ -250,7 +258,10 @@ public final class NEXUS extends MIDlet {
             }
             if (keyCode == -6 || action == FIRE || keyCode == KEY_NUM5) {
                 if (info) info = false;
-                else info = true;
+                else if (selected == 6) {
+                    app.openLinuxTerminal();
+                    return;
+                } else info = true;
                 repaint();
                 return;
             }
