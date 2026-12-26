@@ -26,7 +26,7 @@ public final class LinuxTerminal extends Canvas {
     private static final int DIM = 0x79947D;
 
     private static final String[] MULTITAP = {
-        " 0", ".,!?1", "abc2", "def3", "ghi4",
+        " 0", ".,/!?-_:;1", "abc2", "def3", "ghi4",
         "jkl5", "mno6", "pqrs7", "tuv8", "wxyz9"
     };
 
@@ -94,8 +94,6 @@ public final class LinuxTerminal extends Canvas {
             println("STATUS=Java ME shell; no kernel");
         } else if (lower.startsWith("echo ")) {
             println(command.substring(5));
-        } else if (lower.equals("help")) {
-            println("help  uname  pwd  ls  whoami  free  date");
         } else {
             println("sh: command not found: " + command);
             println("This command is not implemented.");
