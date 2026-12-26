@@ -1,47 +1,40 @@
-# NEXUS Linux
+# NEXUS
 
-**NEXUS is now a native Linux port project for the Nokia 2690 (RM-635).**
-The goal is to boot Linux on the handset's own hardware. It is not a Java ME
-launcher and not a PC-based phone emulator.
+**NEXUS is a Java ME application for the Nokia 2690 (RM-635).** Its current
+goal is to provide a small Linux-like command environment inside a MIDlet:
+open NEXUS, select Linux, use the terminal, and exit back to the phone menu.
 
-## Project status
+## Current implementation
 
-The repository currently contains Nokia RM-635 Series 40 firmware components
-and a lightweight Linux-hosted firmware manager. It does **not** yet contain
-a Linux kernel port or a bootable Linux image.
+The `feature/j2me-linux-shell` branch adds NEXUS MicroShell, a Java ME command
+interpreter running inside the MIDP/CLDC sandbox. It provides a terminal UI
+and basic built-in commands.
 
-Read [the native port plan](port/README.md) for the hardware facts, unknowns,
-and staged bring-up plan.
+This is **not yet a real Linux kernel**: it cannot execute ARM ELF binaries or
+launch native Linux processes. A full Linux environment inside a MIDlet would
+require a CPU and device emulator, and may exceed the Nokia 2690's resource
+limits. See [the Java ME architecture and status](j2me/README.md).
 
-## Linux host utility
-
-The firmware manager is a development utility used to catalogue the existing
-firmware files. It is not the operating system that will run on the phone.
+## Build
 
 ```sh
-sudo apt install python3 python3-tk
-python3 host/linux/nexus_firmware_manager.py
+mvn clean package
 ```
 
-The manager imports RM-635 files and stores profiles under
-`~/.local/share/nexus/firmware/`.
+Build with a Java ME SDK/API-compatible toolchain for MIDP 2.0 and CLDC 1.1.
+Test the generated JAR/JAD on a compatible emulator before installing it on
+the phone.
 
-## Legacy Java ME launcher
+## Repository areas
 
-The old Java ME launcher source remains in `src/NEXUS.java` for historical
-reference only. It is no longer the project's product direction.
+- `src/`: Java ME MIDlet and NEXUS MicroShell.
+- `j2me/`: architecture, build, and device-testing notes.
+- `linux/`: experimental Buildroot userspace from the earlier native-port
+  experiment; it is not part of the MIDlet runtime.
+- `port/`: historical native RM-635 research.
+- `host/`: desktop firmware-management utilities.
+- RM-635 firmware files: retained as reference material; NEXUS MicroShell does
+  not flash or modify them.
 
-## Hardware/boot limitation
-
-ARM9 identification is a useful starting point, but a native Linux boot also
-requires the exact CPU core and board-level support for memory, interrupts,
-timers, storage, display, and the boot handoff. The existing Nokia firmware
-files are not themselves a Linux kernel or root filesystem.
-
-No tool in this repository currently flashes the handset. Keep all early
-development non-destructive until a verified recovery path is available.
-
-
-## Native Linux userspace work
-
-NEXUS now includes an experimental Buildroot/BusyBox minimal initramfs project under [`linux/`](linux/README.md). This builds a userspace archive only; it is not a bootable Nokia image. See the hardware gaps before attempting kernel bring-up.
+No firmware flashing or bootloader replacement is required for the Java ME
+application.
