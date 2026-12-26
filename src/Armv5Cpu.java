@@ -16,6 +16,9 @@ public final class Armv5Cpu {
     private boolean n,z,c,v;
     private boolean halted;
     private long instructions;
+    private SyscallTrap syscallTrap;
+    public interface SyscallTrap { void handle(Armv5Cpu cpu, int immediate); }
+    public void setSyscallTrap(SyscallTrap trap) { syscallTrap = trap; }
 
     public Armv5Cpu(Bus memory) { bus = memory; }
     public int getRegister(int index) { return r[index & 15]; }
@@ -85,6 +88,11 @@ public final class Armv5Cpu {
     public void execute(int ins, int pc) {
         int cond = ins >>> 28;
         if (!condition(cond)) return;
+        if ((ins & 0x0F000000) == 0x0F000000) {
+            if (syscallTrap == null) halted = true;
+            else syscallTrap.handle(this, ins & 0x00FFFFFF);
+            return;
+        }
         if ((ins & 0x0E000000) == 0x0A000000) {
             int off = ins & 0x00FFFFFF;
             if ((off & 0x00800000) != 0) off |= 0xFF000000;
