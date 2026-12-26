@@ -26,6 +26,6 @@ public final class ArmRuntimeSelfTest {
   check("OK\n".equals(sc.takeConsoleText()),"console output");
   sc.dispatch(cpu,LinuxSyscalls.EXIT);
   check(sc.hasExited()&&cpu.isHalted(),"exit");
-  System.out.println("NEXUS ARM runtime subset: PASS");
+  // Silent success; CI uses the process exit code.
  }
 }
