@@ -20,6 +20,9 @@ jobs:
           java-version: '8'
           cache: maven
 
+      - name: Test ARM guest core
+        run: sh scripts/test-arm-core.sh
+
       - name: Compile and package MIDlet
         run: mvn --batch-mode --no-transfer-progress clean package
 
